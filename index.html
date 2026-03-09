@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>케어셀라 바이오케이 상세페이지</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX Compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;300;400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .break-keep { word-break: keep-all; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // 아이콘 컴포넌트
+        const ChevronRight = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        );
+        const Droplets = ({ className, size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M7 16.3c2.2 0 4-1.8 4-4 0-2.2-4-6-4-6s-4 3.8-4 6c0 2.2 1.8 4 4 4Z"/><path d="M17 18.5c2.5 0 4.5-2 4.5-4.5 0-2.5-4.5-7-4.5-7s-4.5 4.5-4.5 7c0 2.5 2 4.5 4.5 4.5Z"/></svg>
+        );
+        const Zap = ({ className, size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 14.5 14 3l-2.5 9H20L10 21l2.5-9H4Z"/></svg>
+        );
+        const Sparkles = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        );
+        const Smartphone = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        );
+        const PlusCircle = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        );
+        const CheckCircle2 = ({ size = 24, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        );
+        const X = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        );
+        const FileText = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+        );
+        const Truck = ({ size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        );
+
+        const App = () => {
+            const [modalImg, setModalImg] = useState(null);
+
+            const scrollToCta = () => {
+                const element = document.getElementById('purchase-cta');
+                if (element) element.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            return (
+                <div className="bg-slate-50 min-h-screen relative">
+                    {/* Header */}
+                    <nav className="bg-white border-b sticky top-0 z-50 p-4 shadow-sm">
+                        <div className="max-w-md mx-auto flex justify-between items-center">
+                            <h1 className="text-xl font-bold text-red-900 tracking-tighter italic">Bio K</h1>
+                            <button 
+                                onClick={scrollToCta}
+                                className="bg-red-900 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg shadow-red-900/20"
+                            >
+                                구매하기
+                            </button>
+                        </div>
+                    </nav>
+
+                    <main className="max-w-md mx-auto bg-white shadow-xl min-h-screen">
+                        
+                        {/* Section 1: Hero */}
+                        <section className="relative overflow-hidden bg-white text-center">
+                            <img src="images/바이오케이 제품사진.jpg" alt="Bio K Ampoule Set" className="w-full h-auto" />
+                            <div className="p-10 bg-gradient-to-b from-white to-slate-50">
+                                <span className="inline-block border border-red-900 text-red-900 px-3 py-1 rounded-full text-[10px] font-bold mb-4 tracking-widest uppercase">Bio-Technology Ampoule</span>
+                                <h2 className="text-4xl font-extrabold leading-tight mb-6 break-keep text-slate-900">
+                                    바르는 기술의 정점,<br/>바이오 에너지 앰플
+                                </h2>
+                                <p className="text-lg text-slate-600 mb-4 font-light break-keep">
+                                    식물 줄기세포의 생명력이<br/>
+                                    <span className="text-red-900 font-bold underline decoration-red-900/30 italic">피부 속 깊이 깨어납니다.</span>
+                                </p>
+                            </div>
+                        </section>
+
+                        {/* Section 2: Recommendations */}
+                        <section className="p-0 bg-white border-b">
+                            <img src="images/이런피부에추천합니다.jpg" alt="Recommended Skin" className="w-full h-auto" />
+                        </section>
+
+                        {/* Section 3: Point 01 */}
+                        <section className="py-12 bg-slate-50 text-center">
+                            <div className="px-8 mb-6">
+                                <h3 className="text-2xl font-bold text-slate-800 break-keep">6가지 피부 고민,<br/>앰플 한 병으로 끝내세요.</h3>
+                            </div>
+                            <img src="images/포인트1.jpg" alt="Total Care Solution" className="w-full h-auto" />
+                        </section>
+
+                        {/* Section 4: USP 01 */}
+                        <section className="py-12 bg-white text-center border-b">
+                            <div className="px-8 mb-8">
+                                <div className="mb-4 inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+                                    <Sparkles size={14}/> USP 01
+                                </div>
+                                <h3 className="text-2xl font-bold mb-4 break-keep text-slate-800 leading-tight">
+                                    정제수 0%,<br/>기초부터 다른 탄력 베이스
+                                </h3>
+                            </div>
+                            <img src="images/포인트2.jpg" alt="No Purified Water" className="w-full h-auto" />
+                            <div className="p-8 text-left">
+                                <p className="text-slate-600 leading-relaxed break-keep font-light">
+                                    단순히 양을 채우기 위한 정제수를 뺐습니다. 제너럴바이오가 독자 개발한 <span className="font-bold text-slate-900">쑥부쟁이캘러스추출물</span>을 베이스로 하여 앰플의 모든 방울이 피부 활력 성분입니다.
+                                </p>
+                            </div>
+                        </section>
+
+                        {/* Section 5: Triple Synergy */}
+                        <section className="py-12 bg-stone-50 text-center">
+                            <div className="px-8 mb-8">
+                                <h3 className="text-2xl font-bold text-slate-800 break-keep">인삼·쑥부쟁이·돌콩의<br/>트리플 탄력 시너지</h3>
+                            </div>
+                            <img src="images/포인트3.jpg" alt="Triple Synergy" className="w-full h-auto" />
+                        </section>
+
+                        {/* Section 6: Absorption Tech */}
+                        <section className="py-12 bg-white text-center border-t">
+                            <div className="px-8 mb-8">
+                                <div className="mb-4 inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase">
+                                    <Smartphone size={14}/> Absorption Tech
+                                </div>
+                                <h3 className="text-2xl font-bold mb-4 break-keep text-slate-800 text-left">모공보다 작은 100nm,<br/>손으로 발라도 깊숙이</h3>
+                            </div>
+                            <img src="images/포인트4.jpg" alt="100nm Liposome" className="w-full h-auto" />
+                            <div className="my-10 bg-slate-50 py-10">
+                                <div className="px-8 mb-6 text-left">
+                                    <h4 className="text-xl font-bold text-slate-800">5가지 성장인자(GF)와 펩타이드<br/>피부 탄력의 핵심 공식</h4>
+                                </div>
+                                <img src="images/포인트5.jpg" alt="Peptide Complex" className="w-full h-auto" />
+                            </div>
+                        </section>
+
+                        {/* Section 7: Soothing */}
+                        <section className="py-12 bg-white text-center border-t border-b">
+                            <div className="px-8 mb-8">
+                                <h3 className="text-2xl font-bold text-slate-800 break-keep">민감한 피부도 안심,<br/>진정과 수분을 동시에</h3>
+                            </div>
+                            <img src="images/포인트6.jpg" alt="Soothing Components" className="w-full h-auto" />
+                            <img src="images/포인트7.jpg" alt="Plant Extracts" className="w-full h-auto mt-6 shadow-sm" />
+                        </section>
+
+                        {/* Section 8: Directions */}
+                        <section className="py-16 bg-slate-50">
+                            <div className="px-8 text-center mb-8">
+                                <h3 className="text-xl font-extrabold text-slate-900 tracking-widest uppercase italic">How to Use</h3>
+                                <p className="text-slate-500 text-sm mt-2">하루 한 병, 가장 신선한 상태로 관리하세요.</p>
+                            </div>
+                            <img src="images/제품사용방법.jpg" alt="Manual Guide" className="w-full h-auto px-6" />
+                        </section>
+
+                        {/* Section 9: Optional Synergy Accessory */}
+                        <section className="py-16 bg-slate-900 text-white overflow-hidden relative text-center">
+                            <div className="absolute top-0 right-0 w-64 h-64 bg-red-900/20 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                            <div className="relative z-10 px-8">
+                                <div className="inline-block bg-red-600 text-white px-4 py-1 rounded-full text-[10px] font-bold mb-6 uppercase tracking-widest">Synergy Booster</div>
+                                <h3 className="text-2xl font-black mb-4 break-keep">더 깊고, 더 고르게.<br/>에스테틱의 완성은 '디바이스'</h3>
+                                <p className="text-slate-400 text-sm mb-12 leading-relaxed break-keep font-light">
+                                    바이오케이 앰플의 흡수율을 극대화하고 싶다면?<br/>
+                                    <span className="text-red-400 font-bold">전용 에어브러쉬</span>로 손 대지 않는 투명 케어를 시작하세요.
+                                </p>
+
+                                <div className="bg-white/5 backdrop-blur-md rounded-[40px] p-8 border border-white/10 shadow-2xl mb-8">
+                                    <div className="relative mb-8">
+                                        <img src="images/에어브러쉬.jpg" alt="Device" className="w-full h-auto rounded-3xl mix-blend-lighten" />
+                                        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-red-600 text-white px-4 py-1 rounded-full text-[10px] font-bold shadow-lg whitespace-nowrap">Special Option</div>
+                                    </div>
+                                    <div className="space-y-4 text-left mb-8">
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 size={18} className="text-red-500 shrink-0" />
+                                            <p className="text-sm font-medium text-slate-200">손실 없는 <span className="text-white font-bold">100% 분사 케어</span></p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 size={18} className="text-red-500 shrink-0" />
+                                            <p className="text-sm font-medium text-slate-200">나노 입자의 <span className="text-white font-bold">진피층 도달 가속화</span></p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 size={18} className="text-red-500 shrink-0" />
+                                            <p className="text-sm font-medium text-slate-200">진정 & 탄력 <span className="text-white font-bold">듀얼 LED 모드</span></p>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        onClick={() => setModalImg('images/에어브러쉬 상세보기.jpg')}
+                                        className="w-full bg-white text-slate-900 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-red-50 transition-colors active:scale-95"
+                                    >
+                                        <PlusCircle size={18}/> 에어브러쉬 상세보기
+                                    </button>
+                                </div>
+                                <p className="text-slate-500 text-[10px] italic">※ 바이오케이 앰플은 단독 사용 시에도 효과적인 나노 제형입니다.</p>
+                            </div>
+                        </section>
+
+                        {/* Section 10: Trust */}
+                        <section className="py-16 bg-white text-center border-b">
+                            <div className="px-8 mb-12">
+                                <Zap className="mx-auto w-10 h-10 text-red-900 mb-4" />
+                                <h3 className="text-2xl font-bold text-slate-800">입증된 성분,<br/>안심하고 사용하세요.</h3>
+                            </div>
+                            <img src="images/더마테스트 엑설런트.jpg" alt="Dermatest" className="w-full h-auto mb-12" />
+                            <img src="images/각종인증사항.jpg" alt="Certs" className="w-full h-auto mb-12" />
+                            <div className="px-6">
+                                <div className="relative rounded-3xl overflow-hidden group border border-slate-100 shadow-sm">
+                                    <img src="images/제너럴바이오.jpg" alt="Facility" className="w-full h-64 object-cover" />
+                                    <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-8">
+                                        <p className="text-white font-light leading-relaxed break-keep">
+                                            <span className="font-bold text-lg block mb-2 italic text-red-400">General Bio R&D Center</span>
+                                            원료 배양부터 완제품 생산까지 직접 책임집니다.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Section 11: Final CTA (Purchase Option Area) */}
+                        <section id="purchase-cta" className="p-10 text-center bg-stone-900 text-white relative">
+                            <div className="relative z-10">
+                                <h2 className="text-3xl font-black mb-4 tracking-tighter italic">Bio K Choice</h2>
+                                <p className="text-stone-400 mb-10 break-keep font-light italic">피부에 딱 맞는 구성을 선택하세요.</p>
+                                
+                                <div className="space-y-6">
+                                    {/* Option 1 */}
+                                    <div className="bg-white/10 p-6 rounded-3xl border border-white/20 text-left backdrop-blur-sm shadow-xl">
+                                        <h4 className="text-red-400 font-bold text-[10px] mb-2 uppercase tracking-widest">Option 01. Standard</h4>
+                                        <p className="text-lg font-bold mb-1">줄기세포 앰플 (20ea) 세트</p>
+                                        <p className="text-stone-400 text-xs mb-6">집중 영양 공급 및 피부 장벽 강화</p>
+                                        <a 
+                                            href="https://vcshop.gcoop.com/kr/nonMemberOrder?no=1562&signature=6ef421e2e34fb5e2782033e5a3d81750b4883ed3754a77882557e41699a20c84" 
+                                            target="_blank"
+                                            className="w-full bg-red-900 text-white py-5 rounded-2xl text-lg font-bold shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"
+                                        >
+                                            줄기세포 앰플(20ea) 구매하기 <ChevronRight size={20} />
+                                        </a>
+                                    </div>
+
+                                    {/* Option 2 */}
+                                    <div className="bg-white p-6 rounded-3xl border border-red-100 text-left shadow-2xl">
+                                        <h4 className="text-red-900 font-bold text-[10px] mb-2 uppercase tracking-widest">Option 02. Professional Set</h4>
+                                        <p className="text-lg font-bold text-slate-900 mb-1">줄기세포 앰플 (40ea) + 에어브러쉬</p>
+                                        <p className="text-slate-500 text-xs mb-6">에스테틱급 풀케어 솔루션</p>
+                                        <a 
+                                            href="https://vcshop.gcoop.com/kr/nonMemberOrder?no=1563&signature=a48214b71bf221a72f06a1dd042544ab47f0e2aa986113f4a6a02aac6e2357b2" 
+                                            target="_blank"
+                                            className="w-full bg-stone-900 text-white py-5 rounded-2xl text-lg font-bold shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"
+                                        >
+                                            줄기세포 앰플(40ea) + 에어브러쉬 <ChevronRight size={20} />
+                                        </a>
+                                        <div className="mt-3 text-center">
+                                            <span className="text-[10px] text-red-600 font-bold">★ 가장 인기 있는 베스트 구성 ★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p className="mt-8 text-[10px] text-stone-500 font-medium italic text-center">※ 클릭 시 공식 구매 페이지로 이동합니다.</p>
+                            </div>
+                        </section>
+
+                        {/* Section 12: Extra Info Buttons */}
+                        <section className="p-6 bg-slate-100 border-t flex flex-col gap-3">
+                            <button 
+                                onClick={() => setModalImg('images/제품상세보기.jpg')}
+                                className="w-full bg-white border border-slate-200 py-4 px-6 rounded-xl flex items-center justify-between text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <FileText size={20} className="text-slate-400" />
+                                    <span>제품 상세정보 (전성분 등)</span>
+                                </div>
+                                <ChevronRight size={18} />
+                            </button>
+                            <button 
+                                onClick={() => setModalImg('images/배송교환반품.jpg')}
+                                className="w-full bg-white border border-slate-200 py-4 px-6 rounded-xl flex items-center justify-between text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <Truck size={20} className="text-slate-400" />
+                                    <span>배송 / 교환 / 반품 안내</span>
+                                </div>
+                                <ChevronRight size={18} />
+                            </button>
+                        </section>
+
+                        {/* Footer */}
+                        <footer className="p-8 bg-black text-[10px] text-stone-600 space-y-2 border-t border-white/5">
+                            <p className="font-bold text-stone-400 uppercase italic tracking-widest">CareCella Brand Story</p>
+                            <p>판매원 : 지쿱(주) | 책임판매업자 : 제너럴바이오(주)</p>
+                            <p>© GCOOP ALL RIGHTS RESERVED. 본 페이지의 이미지는 무단 복제를 금합니다.</p>
+                        </footer>
+                    </main>
+
+                    {/* Generic Modal for all Detail Images */}
+                    {modalImg && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                            {/* Background Overlay */}
+                            <div 
+                                onClick={() => setModalImg(null)}
+                                className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+                            ></div>
+                            
+                            {/* Modal Content */}
+                            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl animate-[fadeIn_0.3s_ease-out]">
+                                <div className="sticky top-0 right-0 p-4 flex justify-end z-10">
+                                    <button 
+                                        onClick={() => setModalImg(null)}
+                                        className="bg-black/10 hover:bg-black/20 p-2 rounded-full transition-colors"
+                                    >
+                                        <X size={24} className="text-slate-800" />
+                                    </button>
+                                </div>
+                                <div className="px-4 pb-10">
+                                    <img 
+                                        src={modalImg}
+                                        alt="Detailed Information" 
+                                        className="w-full h-auto rounded-xl"
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            alert('이미지를 찾을 수 없습니다. images 폴더에 해당 파일이 있는지 확인해주세요.');
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+    
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>
